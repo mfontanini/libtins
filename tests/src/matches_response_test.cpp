@@ -112,6 +112,11 @@ TEST_F(MatchesResponseTest, DHCP) {
     udp->inner_pdu(raw->to<DHCP>());
     EXPECT_TRUE(discover.matches_response(dhcp_offer, sizeof(dhcp_offer)));
     EXPECT_FALSE(discover.matches_response(dhcp_discover, sizeof(dhcp_discover)));
+
+    uint8_t broadcast_offer[sizeof(dhcp_offer)];
+    std::copy(dhcp_offer, dhcp_offer + sizeof(dhcp_offer), broadcast_offer);
+    std::fill(broadcast_offer, broadcast_offer + 6, 0xff);
+    EXPECT_TRUE(discover.matches_response(broadcast_offer, sizeof(broadcast_offer)));
 }
 
 TEST_F(MatchesResponseTest, ICMP) {
