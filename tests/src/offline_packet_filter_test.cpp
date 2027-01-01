@@ -11,6 +11,7 @@
 #include <tins/llc.h>
 #include <tins/udp.h>
 #include <tins/rawpdu.h>
+#include <tins/exceptions.h>
 
 using namespace Tins;
 
@@ -62,6 +63,10 @@ TEST_F(OfflinePacketFilterTest, MatchesFilterEth) {
         EthernetII pkt = EthernetII() / IP() / TCP(45, 11) / RawPDU("test");
         EXPECT_FALSE(filter.matches_filter(pkt));
     }
+}
+
+TEST_F(OfflinePacketFilterTest, InvalidPcapFilterThrowsException) {
+    EXPECT_THROW(OfflinePacketFilter filter("this is not a valid filter", DataLinkType<EthernetII>()), invalid_pcap_filter);
 }
 
 TEST_F(OfflinePacketFilterTest, MatchesFilterSLLTcp) {
