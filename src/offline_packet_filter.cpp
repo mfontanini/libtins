@@ -50,8 +50,10 @@ OfflinePacketFilter& OfflinePacketFilter::operator=(const OfflinePacketFilter& o
 }
 
 OfflinePacketFilter::~OfflinePacketFilter() {
-    pcap_freecode(&filter_);
-    pcap_close(handle_);
+    if (handle_) {
+        pcap_freecode(&filter_);
+        pcap_close(handle_);
+    }
 }
 
 void OfflinePacketFilter::init(const string& pcap_filter, 
@@ -66,8 +68,8 @@ void OfflinePacketFilter::init(const string& pcap_filter,
     }
     if (pcap_compile(handle_, &filter_, pcap_filter.c_str(), 1, 0xffffffff) == -1) {
         string error(pcap_geterr(handle_));
-        pcap_freecode(&filter_);
         pcap_close(handle_);
+        handle_ = 0;
         throw invalid_pcap_filter(error.c_str());
     }
 }
