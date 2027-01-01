@@ -265,6 +265,15 @@ public:
 };
 
 /**
+ * \brief Exception thrown when writing with an invalid PacketWriter,
+ * for example one that has been moved from.
+ */
+class invalid_packet_writer : public exception_base {
+public:
+    invalid_packet_writer() : exception_base("Invalid PacketWriter") { }
+};
+
+/**
  * \brief Exception thrown when opening a pcap handle fails
  */
 class pcap_open_failed : public exception_base {

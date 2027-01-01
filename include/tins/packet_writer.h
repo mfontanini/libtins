@@ -136,8 +136,8 @@ public:
         /**
          * \brief Move constructor.
          * 
-         * Note that calling PacketWriter::write on an previously moved
-         * object will lead to undefined behaviour.
+         * Note that calling PacketWriter::write on a previously moved
+         * object will throw invalid_packet_writer.
          * 
          * \param rhs The PacketWriter to be moved.
          */
@@ -148,8 +148,8 @@ public:
         /**
          * \brief Move assignment operator.
          * 
-         * Note that calling PacketWriter::write on an previously moved
-         * object will lead to undefined behaviour.
+         * Note that calling PacketWriter::write on a previously moved
+         * object will throw invalid_packet_writer.
          * 
          * \param rhs The PacketWriter to be moved.
          */
