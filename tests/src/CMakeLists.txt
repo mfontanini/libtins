@@ -75,6 +75,7 @@ CREATE_TEST(vxlan)
 
 IF(LIBTINS_ENABLE_PCAP)
     CREATE_TEST(offline_packet_filter)
+    CREATE_TEST(packet_writer)
     CREATE_TEST(tcp_stream)
 
     IF(LIBTINS_ENABLE_DOT11)

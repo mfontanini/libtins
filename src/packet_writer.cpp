@@ -70,6 +70,9 @@ void PacketWriter::write(Packet& packet) {
 }
 
 void PacketWriter::write(PDU& pdu, const struct timeval& tv) {
+    if (!dumper_) {
+        throw invalid_packet_writer();
+    }
     struct pcap_pkthdr header;
     memset(&header, 0, sizeof(header));
     header.ts = tv;
