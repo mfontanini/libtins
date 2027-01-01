@@ -75,7 +75,11 @@ void PacketWriter::write(PDU& pdu, const struct timeval& tv) {
     header.ts = tv;
     header.len = static_cast<bpf_u_int32>(pdu.advertised_size());
     PDU::serialization_type buffer = pdu.serialize();
-    header.caplen = static_cast<bpf_u_int32>(buffer.size());
+    const bpf_u_int32 serialized_size = static_cast<bpf_u_int32>(buffer.size());
+    if (serialized_size > header.len) {
+        header.len = serialized_size;
+    }
+    header.caplen = serialized_size;
     pcap_dump((u_char*)dumper_, &header, &buffer[0]);
 }
 
