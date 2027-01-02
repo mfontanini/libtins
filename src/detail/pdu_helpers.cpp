@@ -71,7 +71,13 @@ Tins::PDU* pdu_from_flag(Constants::Ethernet::e flag,
         case Tins::Constants::Ethernet::PPPOES:
             return new PPPoE(buffer, size);
         case Tins::Constants::Ethernet::EAPOL:
-            return EAPOL::from_bytes(buffer, size);
+            {
+                EAPOL* eapol = EAPOL::from_bytes(buffer, size);
+                if (eapol) {
+                    return eapol;
+                }
+                return rawpdu_on_no_match ? new RawPDU(buffer, size) : 0;
+            }
         case Tins::Constants::Ethernet::VLAN:
         case Tins::Constants::Ethernet::QINQ:
         case Tins::Constants::Ethernet::OLD_QINQ:

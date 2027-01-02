@@ -5,6 +5,7 @@
 #include <tins/eapol.h>
 #include <tins/snap.h>
 #include <tins/ethernetII.h>
+#include <tins/rawpdu.h>
 #include <tins/rsn_information.h>
 
 using namespace std;
@@ -117,6 +118,43 @@ TEST_F(RSNEAPOLTest, DefaultConstructor) {
 TEST_F(RSNEAPOLTest, EAPOLOverSnap) {
     SNAP snap(eapol_over_snap, sizeof(eapol_over_snap));
     EXPECT_TRUE(snap.find_pdu<RSNEAPOL>() != NULL);
+}
+
+TEST_F(RSNEAPOLTest, EAPOLStartOverSnap) {
+    const uint8_t eapol_start[] = {
+        170, 170, 3, 0, 0, 0, 136, 142,
+        1, 1, 0, 0
+    };
+    SNAP snap(eapol_start, sizeof(eapol_start));
+    EXPECT_TRUE(snap.find_pdu<RSNEAPOL>() == NULL);
+    EXPECT_TRUE(snap.find_pdu<RC4EAPOL>() == NULL);
+    const RawPDU* raw = snap.find_pdu<RawPDU>();
+    ASSERT_TRUE(raw != NULL);
+    EXPECT_EQ(raw->payload_size(), 4U);
+}
+
+TEST_F(RSNEAPOLTest, EAPPacketNotParsedAsKey) {
+    std::vector<uint8_t> eap(104, 0);
+    const uint8_t header[] = {
+        170, 170, 3, 0, 0, 0, 136, 142,
+        1, 0, 0, 92
+    };
+    std::copy(header, header + sizeof(header), eap.begin());
+    // EAP Request body starts with code 2, which looks like an RSN key type
+    eap[12] = 2;
+    SNAP snap(&eap[0], (uint32_t)eap.size());
+    EXPECT_TRUE(snap.find_pdu<RSNEAPOL>() == NULL);
+    EXPECT_TRUE(snap.find_pdu<RC4EAPOL>() == NULL);
+    const RawPDU* raw = snap.find_pdu<RawPDU>();
+    ASSERT_TRUE(raw != NULL);
+    EXPECT_EQ(raw->payload_size(), 96U);
+}
+
+TEST_F(RSNEAPOLTest, EAPOLStartFromBytes) {
+    const uint8_t start[] = { 1, 1, 0, 0 };
+    EXPECT_TRUE(EAPOL::from_bytes(start, sizeof(start)) == NULL);
+    PDU::metadata metadata = EAPOL::extract_metadata(start, sizeof(start));
+    EXPECT_EQ(metadata.header_size, 4U);
 }
 
 TEST_F(RSNEAPOLTest, ConstructorFromBuffer) {
