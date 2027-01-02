@@ -876,6 +876,22 @@ TEST_F(IPTest, SerializeAfterInnerPduRemoved) {
     EXPECT_EQ(eth1.size(), eth2.size());
 }
 
+TEST_F(IPTest, EndOptionWithPadding) {
+    const uint8_t packet[] = {
+        0x46, 0x00, 0x00, 0x1c, 0x00, 0x01, 0x00, 0x00,
+        0x40, 0x02, 0x00, 0x00, 192, 168, 1, 1,
+        192, 168, 1, 2,
+        0x00, 0x00, 0x00, 0x00,
+        0x04, 0x00, 0x00, 0x00
+    };
+    IP ip(packet, sizeof(packet));
+    EXPECT_TRUE(ip.options().empty());
+    ASSERT_TRUE(ip.find_pdu<RawPDU>() != NULL);
+    const RawPDU::payload_type payload = ip.rfind_pdu<RawPDU>().payload();
+    ASSERT_EQ(payload.size(), 4U);
+    EXPECT_TRUE(std::equal(payload.begin(), payload.end(), packet + 24));
+}
+
 TEST_F(IPTest, ParseSerializeOptions) {
     EthernetII packet(options_packet, sizeof(options_packet));
     PDU::serialization_type serialized = packet.serialize();
