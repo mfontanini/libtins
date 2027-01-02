@@ -80,6 +80,9 @@ DHCP::DHCP(const uint8_t* buffer, uint32_t total_sz)
         }
         add_option(option(option_type, option_length, stream.pointer()));
         stream.skip(option_length);
+        if (option_type == END) {
+            break;
+        }
     }
 }
 

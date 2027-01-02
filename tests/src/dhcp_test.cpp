@@ -294,6 +294,29 @@ TEST_F(DHCPTest, ConstructorFromBuffer) {
     EXPECT_EQ(expected_routers, routers);
 }
 
+TEST_F(DHCPTest, EndOptionWithTrailingData) {
+    std::vector<uint8_t> buffer(248, 0);
+    buffer[0] = 1;
+    buffer[1] = 1;
+    buffer[2] = 6;
+    buffer[236] = 0x63;
+    buffer[237] = 0x82;
+    buffer[238] = 0x53;
+    buffer[239] = 0x63;
+    // Message type ACK
+    buffer[240] = 0x35;
+    buffer[241] = 0x01;
+    buffer[242] = 0x05;
+    // End option followed by a truncated-looking option
+    buffer[243] = 0xff;
+    buffer[244] = 0x4f;
+    buffer[245] = 0x50;
+    DHCP dhcp(&buffer[0], buffer.size());
+    EXPECT_EQ(dhcp.type(), DHCP::ACK);
+    EXPECT_TRUE(dhcp.search_option(DHCP::END) != 0);
+    EXPECT_EQ(dhcp.options().size(), 2U);
+}
+
 TEST_F(DHCPTest, Serialize) {
     DHCP dhcp1(expected_packet, sizeof(expected_packet));
     PDU::serialization_type buffer = dhcp1.serialize();
