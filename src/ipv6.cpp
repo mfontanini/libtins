@@ -355,7 +355,7 @@ void IPv6::write_serialization(uint8_t* buffer, uint32_t total_sz) {
         }
     }
     else {
-        set_last_next_header(0);
+        set_last_next_header(next_header_);
     }
     payload_length(static_cast<uint16_t>(total_sz - sizeof(header_)));
     stream.write(header_);
