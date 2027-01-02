@@ -109,11 +109,8 @@ IP::IP(const uint8_t* buffer, uint32_t total_sz) {
             }
         }
         else if (opt_type == END) {
-            // If the end option found, we're done
-            if (TINS_UNLIKELY(stream.pointer() != options_end)) {
-                // Make sure we found the END option at the end of the options list
-                throw malformed_packet();
-            }
+            // The remaining option bytes are padding
+            stream.skip(static_cast<size_t>(options_end - stream.pointer()));
             break;
         }
         else {
