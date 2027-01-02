@@ -238,6 +238,16 @@ TEST_F(IPv6Test, NextHeader) {
     EXPECT_EQ(ipv6.next_header(), 0x7a);
 }
 
+TEST_F(IPv6Test, SerializeNoNextHeader) {
+    IPv6 ipv6("2001:db8::2", "2001:db8::1");
+    ipv6.next_header(IPv6::NO_NEXT_HEADER);
+    IPv6::serialization_type buffer = ipv6.serialize();
+    ASSERT_GE(buffer.size(), 7U);
+    EXPECT_EQ(buffer[6], IPv6::NO_NEXT_HEADER);
+    IPv6 parsed(&buffer[0], (uint32_t)buffer.size());
+    EXPECT_EQ(parsed.next_header(), IPv6::NO_NEXT_HEADER);
+}
+
 TEST_F(IPv6Test, HopLimit) {
     IPv6 ipv6;
     ipv6.hop_limit(0x7a);
