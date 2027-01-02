@@ -42,7 +42,7 @@ using Tins::Memory::OutputMemoryStream;
 namespace Tins {
 
 PDU::metadata EAPOL::extract_metadata(const uint8_t *buffer, uint32_t total_sz) {
-    if (TINS_UNLIKELY(total_sz < sizeof(eapol_header))) {
+    if (TINS_UNLIKELY(total_sz < sizeof(eapol_header) - sizeof(uint8_t))) {
         throw malformed_packet();
     }
     const eapol_header* header = (const eapol_header*)buffer;
@@ -64,7 +64,7 @@ EAPOL::EAPOL(const uint8_t* buffer, uint32_t total_sz) {
 }
 
 EAPOL* EAPOL::from_bytes(const uint8_t* buffer, uint32_t total_sz) {
-    if (TINS_UNLIKELY(total_sz < sizeof(eapol_header))) {
+    if (TINS_UNLIKELY(total_sz < sizeof(eapol_header) - sizeof(uint8_t))) {
         throw malformed_packet();
     }
     const eapol_header* ptr = (const eapol_header*)buffer;
@@ -72,6 +72,10 @@ EAPOL* EAPOL::from_bytes(const uint8_t* buffer, uint32_t total_sz) {
     // at least 4 for fields always present
     data_len += 4;
     total_sz = (total_sz < data_len) ? total_sz : data_len;
+    // Only EAPOL-Key frames carry a key descriptor type
+    if (ptr->packet_type != 3 || total_sz < sizeof(eapol_header)) {
+        return 0;
+    }
     switch(ptr->type) {
         case RC4:
             return new Tins::RC4EAPOL(buffer, total_sz);
